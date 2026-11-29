@@ -606,43 +606,84 @@ public sealed class ServersViewModel : Observable
         TestResult = problem ?? "Logged in successfully.";
     }
 
-    // ---- Import / export ------------------------------------------------
+    // ---- Backup and restore ----------------------------------------------
 
-    /// <summary>The saved servers without any secrets, for a backup or a
-    /// move to another PC.</summary>
-    public string Export() => System.Text.Json.JsonSerializer.Serialize(
-        _all.Select(r => new ExportedServer(r.Record.Name, r.Record.Host, r.Record.Port, r.Record.Username, r.Record.Auth, r.Record.KeyPath, r.Record.Group, r.Record.Notes)),
-        new System.Text.Json.JsonSerializerOptions(Json.Options) { WriteIndented = true });
+    /// <summary>
+    /// Everything needed to rebuild the server list elsewhere, with saved
+    /// passwords opened so the backup can carry them.
+    /// </summary>
+    /// <remarks>The result holds clear-text secrets; it is only ever handed
+    /// straight to <see cref="ServerBackup.Write"/>, which encrypts them or
+    /// leaves them out.</remarks>
+    public BackupContents CreateBackup(string appVersion) => new(
+        _all.Select(r => r.Record).Select(s => new BackupServer(
+            s.Name, s.Host, s.Port, s.Username, s.Auth,
+            SecretProtector.Unprotect(s.PasswordBlob),
+            s.KeyPath,
+            SecretProtector.Unprotect(s.PassphraseBlob),
+            s.Group, s.Notes, s.Created, s.LastConnected)).ToList(),
+        _database.LoadKnownHosts(),
+        DateTimeOffset.Now,
+        appVersion);
 
-    public int Import(string json)
+    /// <summary>
+    /// Puts a backup back: servers that already exist (same host, port and
+    /// user) are brought up to date, the rest are added, and trusted host
+    /// keys this PC does not have yet are trusted again.
+    /// </summary>
+    /// <remarks>A key this PC already trusts is kept even if the backup has
+    /// a different one: the newer trust decision wins, and a changed key
+    /// still warns on the next connection.</remarks>
+    public RestoreResult Restore(BackupContents backup)
     {
-        var list = System.Text.Json.JsonSerializer.Deserialize<List<ExportedServer>>(json, Json.Options) ?? [];
-        var added = 0;
-        foreach (var item in list)
+        int added = 0, updated = 0, passwords = 0, hosts = 0;
+        foreach (var item in backup.Servers)
         {
             if (string.IsNullOrWhiteSpace(item.Host)) continue;
-            var duplicate = _all.Any(r =>
+            var port = item.Port is > 0 and < 65536 ? item.Port : 22;
+            var existing = _all.FirstOrDefault(r =>
                 string.Equals(r.Record.Host, item.Host, StringComparison.OrdinalIgnoreCase)
-                && r.Record.Port == item.Port
-                && string.Equals(r.Record.Username, item.Username, StringComparison.Ordinal));
-            if (duplicate) continue;
-            _database.SaveServer(new ServerRecord
+                && r.Record.Port == port
+                && string.Equals(r.Record.Username, item.Username ?? string.Empty, StringComparison.Ordinal))?.Record.Clone();
+
+            var record = existing ?? new ServerRecord { Created = item.Created ?? DateTimeOffset.Now };
+            record.Name = item.Name ?? string.Empty;
+            record.Host = item.Host.Trim();
+            record.Port = port;
+            record.Username = item.Username ?? string.Empty;
+            record.Auth = item.Auth;
+            record.KeyPath = item.KeyPath;
+            record.Group = item.Group;
+            record.Notes = item.Notes;
+            record.LastConnected ??= item.LastConnected;
+            if (!string.IsNullOrEmpty(item.Password))
             {
-                Name = item.Name ?? string.Empty,
-                Host = item.Host,
-                Port = item.Port is > 0 and < 65536 ? item.Port : 22,
-                Username = item.Username ?? string.Empty,
-                Auth = item.Auth,
-                KeyPath = item.KeyPath,
-                Group = item.Group,
-                Notes = item.Notes,
-            });
-            added++;
+                record.PasswordBlob = SecretProtector.Protect(item.Password);
+                passwords++;
+            }
+            if (!string.IsNullOrEmpty(item.Passphrase)) record.PassphraseBlob = SecretProtector.Protect(item.Passphrase);
+
+            _database.SaveServer(record);
+            if (existing is null) added++;
+            else updated++;
         }
+
+        var known = _database.LoadKnownHosts();
+        foreach (var key in backup.KnownHosts)
+        {
+            var have = known.Any(k => string.Equals(k.Host, key.Host, StringComparison.OrdinalIgnoreCase) && k.Port == key.Port && k.KeyType == key.KeyType);
+            if (have || string.IsNullOrEmpty(key.Fingerprint)) continue;
+            _database.TrustHost(key);
+            hosts++;
+        }
+
+        var selected = _selected?.Id;
         Load();
-        return added;
+        if (selected is { } id && _all.FirstOrDefault(r => r.Id == id) is { } row) Selected = row;
+        AppLog.Write($"Restored a backup: {added} added, {updated} updated, {passwords} passwords, {hosts} host keys");
+        return new RestoreResult(added, updated, passwords, hosts);
     }
 }
 
-/// <summary>A server as written to an export file: no secrets.</summary>
-public sealed record ExportedServer(string? Name, string Host, int Port, string? Username, AuthMode Auth, string? KeyPath, string? Group, string? Notes);
+/// <summary>What a restore changed, for the message afterwards.</summary>
+public sealed record RestoreResult(int Added, int Updated, int Passwords, int HostKeys);

@@ -38,6 +38,7 @@
     <Compile Include="..\..\src\LuciRift.SSH\Services\Json.cs" Link="Shared\Json.cs" />
     <Compile Include="..\..\src\LuciRift.SSH\Services\SecretProtector.cs" Link="Shared\SecretProtector.cs" />
     <Compile Include="..\..\src\LuciRift.SSH\Services\HostKeyPolicy.cs" Link="Shared\HostKeyPolicy.cs" />
+    <Compile Include="..\..\src\LuciRift.SSH\Services\ServerBackup.cs" Link="Shared\ServerBackup.cs" />
     <Compile Include="..\..\src\LuciRift.SSH\Design\Humanise.cs" Link="Shared\Humanise.cs" />
   </ItemGroup>
 

@@ -132,9 +132,22 @@ public sealed class Dialogs : IDialogs
         // A sheet with a field focuses the field itself; otherwise the main
         // button takes focus, so Enter answers it.
         if (first is not null && hook is null) dialog.Opened += (_, _) => first.Focus(FocusState.Programmatic);
+        else if (hook is not null) dialog.Opened += (_, _) => FirstField(body)?.Focus(FocusState.Programmatic);
         await dialog.ShowAsync();
         return result;
     }
+
+    /// <summary>The first text or password field in a sheet, for focus.</summary>
+    private static Control? FirstField(UIElement element) => element switch
+    {
+        PasswordBox or TextBox => (Control)element,
+        Panel panel => panel.Children.Select(FirstField).FirstOrDefault(c => c is not null && c.Visibility == Visibility.Visible),
+        Border { Child: { } child } => FirstField(child),
+        ContentControl { Content: UIElement content } => FirstField(content),
+        _ => null,
+    };
+
+    private static string Count(int n, string one, string many) => n == 1 ? "1 " + one : n + " " + many;
 
     private static TextBlock Body(string text) =>
         new() { Style = FindStyle("BodyText"), Text = text, TextWrapping = TextWrapping.Wrap };
@@ -272,5 +285,79 @@ public sealed class Dialogs : IDialogs
             body.Children.Add(new TextBlock { Style = FindStyle("HintText"), Text = "This check can be turned off in Settings." });
             var pick = await ShowAsync("PASTE", "Paste several lines?", body, ("Cancel", "SecondaryButton"), ("Paste", "PrimaryButton"));
             return pick == 1;
+        });
+
+    public Task<string?> AskBackupPasswordAsync(int servers, int withPasswords) =>
+        OnUi(async () =>
+        {
+            string? problem = null;
+            while (true)
+            {
+                var body = new StackPanel { Spacing = 12 };
+                body.Children.Add(Body(withPasswords == 0
+                    ? $"The backup will hold {Count(servers, "server", "servers")} and the trusted host keys. None of them has a saved password."
+                    : $"The backup will hold {Count(servers, "server", "servers")}, {Count(withPasswords, "saved password", "saved passwords")} and the trusted host keys. Choose a password for the file: it is needed to restore it, on this PC or any other."));
+
+                var include = new CheckBox { Content = "Include saved passwords (encrypted with the backup password)", IsChecked = withPasswords > 0 };
+                var first = new PasswordBox { PlaceholderText = "Backup password" };
+                var second = new PasswordBox { PlaceholderText = "Type it again" };
+                var fields = new StackPanel { Spacing = 8 };
+                fields.Children.Add(first);
+                fields.Children.Add(second);
+                fields.Children.Add(new TextBlock
+                {
+                    Style = FindStyle("HintText"),
+                    TextWrapping = TextWrapping.Wrap,
+                    Text = "AES-256 with a key derived from this password. There is no way to recover a forgotten backup password.",
+                });
+                void Sync() => fields.Visibility = include.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+                include.Checked += (_, _) => Sync();
+                include.Unchecked += (_, _) => Sync();
+                Sync();
+
+                body.Children.Add(include);
+                body.Children.Add(fields);
+                if (problem is not null) body.Children.Insert(0, new Notice { Kind = NoticeKind.Bad, Text = problem });
+
+                var pick = await ShowAsync("BACKUP", "Back up your servers", body, finish =>
+                {
+                    second.KeyDown += (_, e) =>
+                    {
+                        if (e.Key == Windows.System.VirtualKey.Enter) finish(1);
+                    };
+                }, ("Cancel", "SecondaryButton"), ("Save backup", "PrimaryButton"));
+                if (pick != 1) return null;
+                if (include.IsChecked != true) return string.Empty;
+                if (first.Password.Length < 8)
+                {
+                    problem = "Use a backup password of at least 8 characters.";
+                    continue;
+                }
+                if (first.Password != second.Password)
+                {
+                    problem = "The two passwords are not the same.";
+                    continue;
+                }
+                return first.Password;
+            }
+        });
+
+    public Task<string?> AskRestorePasswordAsync(string? problem) =>
+        OnUi(async () =>
+        {
+            var body = new StackPanel { Spacing = 12 };
+            if (problem is not null) body.Children.Add(new Notice { Kind = NoticeKind.Bad, Text = problem });
+            body.Children.Add(Body("This backup is encrypted. Enter the password it was saved with."));
+            var box = new PasswordBox { PlaceholderText = "Backup password" };
+            box.Loaded += (_, _) => box.Focus(FocusState.Programmatic);
+            body.Children.Add(box);
+            var pick = await ShowAsync("RESTORE", "Unlock the backup", body, finish =>
+            {
+                box.KeyDown += (_, e) =>
+                {
+                    if (e.Key == Windows.System.VirtualKey.Enter) finish(1);
+                };
+            }, ("Cancel", "SecondaryButton"), ("Unlock", "PrimaryButton"));
+            return pick == 1 && box.Password.Length > 0 ? box.Password : null;
         });
 }

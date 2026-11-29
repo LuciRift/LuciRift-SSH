@@ -198,7 +198,7 @@
                         <TextBlock Style="{StaticResource SectionTitleText}" Text="Your servers" />
                         <TextBlock
                             Style="{StaticResource BodyText}"
-                            Text="Everything lives in one SQLite database on this PC. Passwords in it are encrypted with Windows and only open for your account here. An export never includes passwords." />
+                            Text="Everything lives in one SQLite database on this PC, with passwords encrypted for your Windows account. A backup file carries every server, username, password and trusted host key, encrypted with a password you choose, and restores on this PC or any other." />
                     </StackPanel>
 
                     <StackPanel>
@@ -215,16 +215,16 @@
                                 <TextBlock Text="Open folder" />
                             </StackPanel>
                         </controls:PillButton>
-                        <controls:PillButton Style="{StaticResource SecondaryButton}" Click="OnExport">
+                        <controls:PillButton Style="{StaticResource PrimaryButton}" Click="OnBackup" AutomationProperties.Name="Back up servers">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xEDE1;" FontSize="12" />
-                                <TextBlock Text="Export servers" />
+                                <FontIcon Glyph="&#xE78C;" FontSize="12" />
+                                <TextBlock Text="Back up servers" />
                             </StackPanel>
                         </controls:PillButton>
-                        <controls:PillButton Style="{StaticResource SecondaryButton}" Click="OnImport">
+                        <controls:PillButton Style="{StaticResource SecondaryButton}" Click="OnRestore" AutomationProperties.Name="Restore a backup">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8B5;" FontSize="12" />
-                                <TextBlock Text="Import servers" />
+                                <FontIcon Glyph="&#xE777;" FontSize="12" />
+                                <TextBlock Text="Restore backup" />
                             </StackPanel>
                         </controls:PillButton>
                     </StackPanel>

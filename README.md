@@ -30,6 +30,7 @@
   `Ctrl+C` with nothing selected still sends an interrupt to the server. Pasting several lines asks first, which you can turn off. Copy-on-select is optional.
 - **Tabs.** Open as many sessions as you like. Each tab keeps its scrollback while you switch, and each shows its state (connecting, connected, disconnected), with Reconnect when a connection drops.
 - **SFTP browser.** Browse, upload (or drag and drop), download, create folders, rename and delete, beside the terminal.
+- **Backup and restore.** Settings → Back up servers writes one `.lrssh` file with every server (name, address, port, username, group, notes, key path), its saved password and passphrase, and the trusted host keys. Passwords are included by default, and the whole file is then encrypted with AES-256-GCM under a backup password you choose (PBKDF2-SHA256, 600,000 iterations). Restore backup brings it all back on this PC or a new one: matching servers are updated, the rest are added, and nothing is deleted. A backup without passwords is plain JSON.
 - **Host key checking.** Trust on first use with the SHA-256 fingerprint. If a server's key changes, the connection is stopped and you are warned. Trusted keys are listed under Known hosts.
 - **No account, no telemetry.** Nothing leaves your PC except the SSH connections you open.
 

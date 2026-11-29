@@ -66,43 +66,103 @@ public sealed partial class SettingsPage : UserControl
     private async void OnOpenFolder(object sender, RoutedEventArgs args) =>
         await Windows.System.Launcher.LaunchFolderPathAsync(AppPaths.Folder);
 
-    private async void OnExport(object sender, RoutedEventArgs args)
+    private async void OnBackup(object sender, RoutedEventArgs args)
     {
-        if (Shell is null) return;
-        var picker = new FileSavePicker { SuggestedFileName = "lucirift-ssh-servers" };
-        picker.FileTypeChoices.Add("JSON", [".json"]);
+        if (Shell is null || App.Window is null) return;
+        var contents = Shell.Servers.CreateBackup(Shell.Settings.Version);
+        if (contents.Servers.Count == 0)
+        {
+            Say("There are no servers to back up yet.", NoticeKind.Warn);
+            return;
+        }
+
+        var withPasswords = contents.Servers.Count(s => !string.IsNullOrEmpty(s.Password) || !string.IsNullOrEmpty(s.Passphrase));
+        var password = await App.Window.Dialogs.AskBackupPasswordAsync(contents.Servers.Count, withPasswords);
+        if (password is null) return;
+
+        var picker = new FileSavePicker { SuggestedFileName = $"lucirift-ssh-backup-{DateTime.Now:yyyy-MM-dd}" };
+        picker.FileTypeChoices.Add("LuciRift SSH backup", [ServerBackup.Extension]);
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WindowHandle);
         var file = await picker.PickSaveFileAsync();
         if (file is null) return;
+
         try
         {
-            await FileIO.WriteTextAsync(file, Shell.Servers.Export());
-            Say($"Exported {Shell.Servers.Total} servers to {file.Path}. Passwords were not included.");
+            // The key derivation is deliberately slow; keep it off the UI thread.
+            var text = await Task.Run(() => ServerBackup.Write(contents, password.Length == 0 ? null : password));
+            await FileIO.WriteTextAsync(file, text);
+            AppLog.Write($"Backed up {contents.Servers.Count} servers to {file.Path}");
+            Say(password.Length == 0
+                ? $"Backed up {contents.Servers.Count} servers to {file.Path}. Passwords were left out."
+                : $"Backed up {contents.Servers.Count} servers with their passwords to {file.Path}. Keep the backup password somewhere safe: it cannot be recovered.",
+                NoticeKind.Info);
         }
         catch (Exception error)
         {
-            Say("Could not export: " + error.Message, NoticeKind.Bad);
+            Say("Could not save the backup: " + error.Message, NoticeKind.Bad);
         }
     }
 
-    private async void OnImport(object sender, RoutedEventArgs args)
+    private async void OnRestore(object sender, RoutedEventArgs args)
     {
-        if (Shell is null) return;
+        if (Shell is null || App.Window is null) return;
         var picker = new FileOpenPicker();
+        picker.FileTypeFilter.Add(ServerBackup.Extension);
         picker.FileTypeFilter.Add(".json");
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WindowHandle);
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
+
+        BackupContents contents;
         try
         {
-            var added = Shell.Servers.Import(await FileIO.ReadTextAsync(file));
-            Say(added == 0
-                ? "Nothing new to import: every server in that file is already here."
-                : $"Imported {added} servers. Add their passwords when you first connect.");
+            var text = await FileIO.ReadTextAsync(file);
+            string? password = null;
+            string? problem = null;
+            while (true)
+            {
+                if (ServerBackup.IsEncrypted(text))
+                {
+                    password = await App.Window.Dialogs.AskRestorePasswordAsync(problem);
+                    if (password is null) return;
+                }
+                try
+                {
+                    var attempt = password;
+                    contents = await Task.Run(() => ServerBackup.Read(text, attempt));
+                    break;
+                }
+                catch (BackupPasswordException error)
+                {
+                    problem = error.Message;
+                }
+            }
         }
         catch (Exception error)
         {
-            Say("That file could not be read as a server export: " + error.Message, NoticeKind.Bad);
+            Say(error.Message, NoticeKind.Bad);
+            return;
+        }
+
+        var sure = await App.Window.Dialogs.ConfirmAsync(
+            $"Restore {contents.Servers.Count} servers?",
+            "Servers already here with the same address, port and username are updated from the backup, including their passwords. The others are added. Nothing is deleted.",
+            "Restore",
+            danger: false);
+        if (!sure) return;
+
+        try
+        {
+            // On the UI thread: it refreshes the bound server list. The
+            // database work is a few rows.
+            var result = Shell.Servers.Restore(contents);
+            Shell.KnownHosts.Load();
+            Say($"Restored: {result.Added} added, {result.Updated} updated, {result.Passwords} passwords and {result.HostKeys} host keys."
+                + (contents.HasSecrets ? string.Empty : " This backup had no passwords, so you will be asked for them when you connect."));
+        }
+        catch (Exception error)
+        {
+            Say("Could not restore: " + error.Message, NoticeKind.Bad);
         }
     }
 

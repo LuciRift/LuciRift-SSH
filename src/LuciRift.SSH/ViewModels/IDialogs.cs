@@ -23,4 +23,11 @@ public interface IDialogs
     Task<string?> AskTextAsync(string title, string label, string initial);
 
     Task<bool> ConfirmPasteAsync(string text);
+
+    /// <summary>Asks how to protect a backup. Returns null if cancelled, an
+    /// empty string for a backup without passwords, or the backup password.</summary>
+    Task<string?> AskBackupPasswordAsync(int servers, int withPasswords);
+
+    /// <summary>Asks for the password of an encrypted backup being restored.</summary>
+    Task<string?> AskRestorePasswordAsync(string? problem);
 }
