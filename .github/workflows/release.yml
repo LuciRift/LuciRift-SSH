@@ -62,13 +62,14 @@ jobs:
           }
           if ($version -match '-') { $pre = $true }
 
-          # A release that already carries the installer was filled by an
-          # earlier run (e.g. a manual run that created it as a draft, which
-          # was then published). Building again would only collide with it.
+          # A release that already carries both channels' manifests was filled
+          # completely by an earlier run (e.g. a manual run that created it as
+          # a draft, which was then published). A release with only some of
+          # its files is finished by the upload step below, channel by channel.
           $skip = $false
           if ($env:EVENT_NAME -eq 'release') {
             $assets = gh release view $tag --repo $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name'
-            if ($assets -contains 'LuciRiftSSH-win-Setup.exe') {
+            if (($assets -contains 'releases.win.json') -and ($assets -contains 'releases.win-arm64.json')) {
               Write-Host "::notice::$tag already has its installers; nothing to do."
               $skip = $true
             }
@@ -111,15 +112,44 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
           RELEASE_NAME: ${{ steps.version.outputs.name }}
           PRE: ${{ steps.version.outputs.pre }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           $installer = Join-Path $env:GITHUB_WORKSPACE 'publish\installer'
           $preArg = if ($env:PRE -eq 'true') { @('--pre') } else { @() }
           # Only matters when the upload has to create the release (manual run).
           $commitArg = if ($env:GITHUB_EVENT_NAME -eq 'workflow_dispatch') { @('--targetCommitish', $env:GITHUB_SHA) } else { @() }
 
+          # The names already attached to the release, or none if it does not
+          # exist yet (a manual run creates it on its first upload).
+          function Get-ReleaseAssets {
+            $names = gh release view $env:TAG --repo $env:GITHUB_REPOSITORY --json assets --jq '.assets[].name' 2>$null
+            if ($LASTEXITCODE -ne 0) { $global:LASTEXITCODE = 0; return @() }
+            return @($names)
+          }
+
+          # Exactly the files vpk uploads for one channel: what pack listed in
+          # assets.<channel>.json (installer, portable zip, full and delta
+          # packages), the channel's releases.<channel>.json feed, and the
+          # legacy RELEASES file on the default channel. Never anything of the
+          # other channel, so clearing these cannot undo a finished channel.
+          function Get-ChannelFiles([string]$channel) {
+            $list = Get-Content (Join-Path $installer "assets.$channel.json") -Raw | ConvertFrom-Json
+            $names = @($list | ForEach-Object { $_.RelativeFileName }) + "releases.$channel.json"
+            if ($channel -eq 'win') { $names += 'RELEASES' }
+            return $names
+          }
+
           foreach ($runtime in 'win-x64', 'win-arm64') {
             $channel = if ($runtime -eq 'win-arm64') { 'win-arm64' } else { 'win' }
             Write-Host "::group::$runtime (channel $channel)"
+
+            # The feed is uploaded last, so a release that has it already got
+            # this whole channel from an earlier attempt.
+            if ((Get-ReleaseAssets) -contains "releases.$channel.json") {
+              Write-Host "$channel is already complete on $env:TAG; skipping it."
+              Write-Host "::endgroup::"
+              continue
+            }
 
             # The previous release of this channel, so pack can build a delta.
             # The first release has none; that is not an error.
@@ -133,10 +163,34 @@ jobs:
             ./build-installer.ps1 -Version $env:VERSION -Runtime $runtime -KeepExisting
             if (-not $?) { throw "build-installer.ps1 failed for $runtime" }
 
-            vpk upload github --repoUrl $env:REPO_URL --token $env:VPK_TOKEN `
-              --channel $channel --outputDir $installer `
-              --merge --tag $env:TAG --releaseName $env:RELEASE_NAME @preArg @commitArg
-            if ($LASTEXITCODE -ne 0) { throw "vpk upload failed for $runtime" }
+            # GitHub sometimes reports an upload as failed after the file has
+            # landed, and vpk's own retry then stops on "already_exists". So
+            # every attempt first removes whatever this channel left behind,
+            # which also lets a re-run of the job finish a half-done release.
+            $files = Get-ChannelFiles $channel
+            $uploaded = $false
+            for ($attempt = 1; $attempt -le 3 -and -not $uploaded; $attempt++) {
+              $present = Get-ReleaseAssets
+              foreach ($name in $files) {
+                if ($present -contains $name) {
+                  Write-Host "Removing $name left by an earlier attempt."
+                  gh release delete-asset $env:TAG $name --repo $env:GITHUB_REPOSITORY --yes
+                  if ($LASTEXITCODE -ne 0) { throw "Could not remove $name from $env:TAG" }
+                }
+              }
+
+              vpk upload github --repoUrl $env:REPO_URL --token $env:VPK_TOKEN `
+                --channel $channel --outputDir $installer `
+                --merge --tag $env:TAG --releaseName $env:RELEASE_NAME @preArg @commitArg
+              if ($LASTEXITCODE -eq 0) {
+                $uploaded = $true
+              } else {
+                $global:LASTEXITCODE = 0
+                Write-Host "::warning::Upload attempt $attempt for $channel failed."
+                if ($attempt -lt 3) { Start-Sleep -Seconds (15 * $attempt) }
+              }
+            }
+            if (-not $uploaded) { throw "vpk upload failed for $runtime after 3 attempts" }
 
             Write-Host "::endgroup::"
           }

@@ -39,6 +39,15 @@ the upload creates it as a **draft** with the tag on that commit, and you publis
 yourself. Publishing that draft starts the workflow again. That run sees the installers
 are already attached and stops without doing anything.
 
+## If the Release workflow fails
+
+Open the failed run and choose **Re-run failed jobs**. It is safe to repeat:
+
+- Tags must be `vX.Y.Z` (three numbers). A tag like `0.1.1.0` is refused before anything is built, so publish a new release with a proper tag instead.
+- Each channel (`win` and `win-arm64`) is checked separately. A channel whose `releases.<channel>.json` is already on the release is skipped.
+- Before uploading, the workflow removes any of that channel's files left by an earlier attempt, then uploads with up to three tries. This covers GitHub reporting an upload as failed after the file had arrived, which otherwise ends in "already_exists".
+- Files of the other channel are never touched.
+
 ## Upgrading an existing install
 
 Running a newer `LuciRiftSSH-win-Setup.exe` on a machine that already has LuciRift SSH
