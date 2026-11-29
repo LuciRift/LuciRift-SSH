@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Plain .NET on Windows, not a WinUI app.
+
+    What is worth testing here is storage and trust: the database and its
+    migrations, the DPAPI sealing of passwords, the host key decisions, and
+    the small text helpers. None of it needs a window, so the plain .NET
+    source files are compiled in directly instead of referencing the WinExe.
+    net10.0-windows because DPAPI is a Windows API.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>LuciRift.SSH.Tests</RootNamespace>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Platforms>x64;AnyCPU</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <PropertyGroup>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\LuciRift.SSH\Models\Models.cs" Link="Shared\Models.cs" />
+    <Compile Include="..\..\src\LuciRift.SSH\Services\Database.cs" Link="Shared\Database.cs" />
+    <Compile Include="..\..\src\LuciRift.SSH\Services\Json.cs" Link="Shared\Json.cs" />
+    <Compile Include="..\..\src\LuciRift.SSH\Services\SecretProtector.cs" Link="Shared\SecretProtector.cs" />
+    <Compile Include="..\..\src\LuciRift.SSH\Services\HostKeyPolicy.cs" Link="Shared\HostKeyPolicy.cs" />
+    <Compile Include="..\..\src\LuciRift.SSH\Design\Humanise.cs" Link="Shared\Humanise.cs" />
+  </ItemGroup>
+
+</Project>

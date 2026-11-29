@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="LuciRift.SSH.Views.KnownHostsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:LuciRift.SSH.Design"
+    xmlns:vm="using:LuciRift.SSH.ViewModels"
+    xmlns:controls="using:LuciRift.SSH.Views.Controls">
+
+    <UserControl.Resources>
+        <design:ShowWhen x:Key="Show" />
+    </UserControl.Resources>
+
+    <Grid Padding="8,2,4,0" RowSpacing="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" ColumnSpacing="14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Spacing="2">
+                <TextBlock Style="{StaticResource EyebrowText}" Text="TRUST" />
+                <TextBlock Style="{StaticResource PageTitleText}" Text="Known hosts" />
+                <TextBlock Style="{StaticResource MutedText}" Text="Host keys this PC has been told to trust. A server whose key changes is stopped and you are warned." />
+            </StackPanel>
+            <controls:PillButton
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Style="{StaticResource IconButton}"
+                Command="{x:Bind Shell.KnownHosts.Refresh, Mode=OneWay}"
+                ToolTipService.ToolTip="Read the list again"
+                AutomationProperties.Name="Read the list again">
+                <FontIcon Glyph="&#xE72C;" FontSize="14" />
+            </controls:PillButton>
+        </Grid>
+
+        <!-- The three numbers worth seeing without reading the table. -->
+        <Grid Grid.Row="1" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <controls:GlassPanel Grid.Column="0">
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="6">
+                        <TextBlock Style="{StaticResource RuleText}" Text="TRUSTED KEYS" />
+                        <TextBlock Style="{StaticResource StatValueText}" Text="{x:Bind Shell.KnownHosts.Total, Mode=OneWay}" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Style="{StaticResource AvatarTile}" VerticalAlignment="Top">
+                        <FontIcon Glyph="&#xE72E;" FontSize="15" Foreground="{StaticResource AccentStrongBrush}" />
+                    </Border>
+                </Grid>
+            </controls:GlassPanel>
+
+            <controls:GlassPanel Grid.Column="1">
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="6">
+                        <TextBlock Style="{StaticResource RuleText}" Text="SERVERS" />
+                        <TextBlock Style="{StaticResource StatValueText}" Text="{x:Bind Shell.KnownHosts.HostCount, Mode=OneWay}" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Style="{StaticResource AvatarTile}" VerticalAlignment="Top">
+                        <FontIcon Glyph="&#xE968;" FontSize="15" Foreground="{StaticResource AccentStrongBrush}" />
+                    </Border>
+                </Grid>
+            </controls:GlassPanel>
+
+            <controls:GlassPanel Grid.Column="2">
+                <Grid ColumnSpacing="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="6">
+                        <TextBlock Style="{StaticResource RuleText}" Text="LAST TRUSTED" />
+                        <TextBlock Style="{StaticResource StatValueText}" FontSize="26" Text="{x:Bind Shell.KnownHosts.NewestLabel, Mode=OneWay}" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Style="{StaticResource AvatarTile}" VerticalAlignment="Top">
+                        <FontIcon Glyph="&#xE823;" FontSize="15" Foreground="{StaticResource AccentStrongBrush}" />
+                    </Border>
+                </Grid>
+            </controls:GlassPanel>
+        </Grid>
+
+        <controls:GlassPanel Grid.Row="2" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid
+                    Grid.Row="0"
+                    Padding="24,14,24,10"
+                    ColumnSpacing="16"
+                    BorderBrush="{StaticResource LineSoftBrush}"
+                    BorderThickness="0,0,0,1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="36" />
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="0.9*" />
+                        <ColumnDefinition Width="2.4*" />
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="1" Style="{StaticResource RuleText}" Text="HOST" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource RuleText}" Text="KEY TYPE" />
+                    <TextBlock Grid.Column="3" Style="{StaticResource RuleText}" Text="FINGERPRINT" />
+                    <TextBlock Grid.Column="4" Style="{StaticResource RuleText}" Text="TRUSTED" />
+                </Grid>
+
+                <ListView
+                    Grid.Row="1"
+                    Padding="10,8,10,10"
+                    SelectionMode="None"
+                    IsItemClickEnabled="False"
+                    ItemContainerStyle="{StaticResource RowItem}"
+                    ItemsSource="{x:Bind Shell.KnownHosts.Rows, Mode=OneWay}"
+                    AutomationProperties.Name="Known hosts"
+                    ScrollViewer.HorizontalScrollMode="Disabled">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:KnownHostRow">
+                            <Grid Padding="14,10,14,10" ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="36" />
+                                    <ColumnDefinition Width="1.2*" />
+                                    <ColumnDefinition Width="0.9*" />
+                                    <ColumnDefinition Width="2.4*" />
+                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="90" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Style="{StaticResource AvatarTile}" Width="36" Height="36">
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource DisplayFont}"
+                                        FontSize="14"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource FgBrush}"
+                                        Text="{x:Bind Initial}" />
+                                </Border>
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource CardTitleText}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind Endpoint}" />
+
+                                <Border Grid.Column="2" Style="{StaticResource MonoChip}" HorizontalAlignment="Left">
+                                    <TextBlock Style="{StaticResource MonoText}" FontSize="11" TextTrimming="CharacterEllipsis" Text="{x:Bind KeyType}" />
+                                </Border>
+
+                                <TextBlock
+                                    Grid.Column="3"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource MonoText}"
+                                    FontSize="11.5"
+                                    Foreground="{StaticResource FgBrush}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap"
+                                    IsTextSelectionEnabled="True"
+                                    Text="{x:Bind Fingerprint}"
+                                    ToolTipService.ToolTip="{x:Bind Fingerprint}" />
+
+                                <TextBlock
+                                    Grid.Column="4"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource MutedText}"
+                                    TextWrapping="NoWrap"
+                                    Text="{x:Bind FirstSeen}" />
+
+                                <controls:PillButton
+                                    Grid.Column="5"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource GhostDangerButtonSmall}"
+                                    Click="OnForget"
+                                    Tag="{x:Bind}"
+                                    AutomationProperties.Name="Forget this host key"
+                                    Content="Forget" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <controls:EmptyState
+                    Grid.Row="1"
+                    Margin="14"
+                    Glyph="&#xE72E;"
+                    Title="No trusted hosts yet"
+                    Message="The first time you connect to a server, its fingerprint is shown for you to check. Once trusted, it appears here."
+                    Visibility="{x:Bind Shell.KnownHosts.ShowEmpty, Mode=OneWay, Converter={StaticResource Show}}" />
+            </Grid>
+        </controls:GlassPanel>
+    </Grid>
+</UserControl>

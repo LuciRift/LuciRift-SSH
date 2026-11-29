@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>LuciRift SSH</title>
+  <defs>
+    <!-- Tile body: ink-navy, a touch lighter at the top like the console icon -->
+    <linearGradient id="tile" x1="0" y1="16" x2="0" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#171B27"/>
+      <stop offset="0.55" stop-color="#0E111A"/>
+      <stop offset="1" stop-color="#0A0C13"/>
+    </linearGradient>
+    <!-- Hairline edge: lit along the top, fading down the sides -->
+    <linearGradient id="edge" x1="0" y1="16" x2="0" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="0.25" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.05"/>
+    </linearGradient>
+    <!-- Faint inner sheen across the upper half -->
+    <radialGradient id="sheen" cx="256" cy="0" r="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8FB6FF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#8FB6FF" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Accent: lighter tint at the top, base blue at the bottom -->
+    <linearGradient id="accent" x1="0" y1="166" x2="0" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#619FFF"/>
+      <stop offset="0.5" stop-color="#4C8CEF"/>
+      <stop offset="1" stop-color="#1F6FEB"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <clipPath id="tileClip">
+      <rect x="16" y="16" width="480" height="480" rx="88"/>
+    </clipPath>
+  </defs>
+
+  <!-- Tile -->
+  <rect x="16" y="16" width="480" height="480" rx="88" fill="url(#tile)"/>
+  <g clip-path="url(#tileClip)">
+    <rect x="16" y="16" width="480" height="300" fill="url(#sheen)"/>
+    <!-- Soft accent glow behind the prompt -->
+    <g transform="translate(256 256) scale(1.12) translate(-254 -257)">
+      <g filter="url(#glow)" opacity="0.55" stroke="#1F6FEB" fill="#1F6FEB">
+      <polyline points="150,170 238,258 150,346" fill="none" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="270" y="322" width="110" height="44" rx="22" stroke="none"/>
+      </g>
+    </g>
+  </g>
+  <rect x="17" y="17" width="478" height="478" rx="87" fill="none" stroke="url(#edge)" stroke-width="2"/>
+
+  <!-- >_ prompt -->
+  <g transform="translate(256 256) scale(1.12) translate(-254 -257)">
+  <polyline points="150,170 238,258 150,346" fill="none" stroke="url(#accent)" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="270" y="322" width="110" height="44" rx="22" fill="url(#accent)"/>
+  </g>
+</svg>

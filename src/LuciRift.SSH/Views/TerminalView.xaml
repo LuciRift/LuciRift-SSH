@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="LuciRift.SSH.Views.TerminalView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:LuciRift.SSH.Views.Controls">
+
+    <Grid>
+        <!-- xterm.js, transparent, so the glass panel shows through. -->
+        <WebView2 x:Name="Web" />
+
+        <!-- WebView2 missing or failed to start: said in place rather than
+             leaving a blank pane. -->
+        <controls:Notice
+            x:Name="Failure"
+            Margin="18"
+            VerticalAlignment="Top"
+            Kind="Bad"
+            Visibility="Collapsed" />
+    </Grid>
+</UserControl>
