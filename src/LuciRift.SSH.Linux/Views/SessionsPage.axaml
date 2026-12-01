@@ -1,0 +1,183 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:LuciRift.SSH.ViewModels"
+    xmlns:views="using:LuciRift.SSH.Views"
+    xmlns:design="using:LuciRift.SSH.Design"
+    x:Class="LuciRift.SSH.Views.SessionsPage"
+    x:DataType="views:SessionsPage">
+
+    <Grid Margin="8,2,4,0" RowDefinitions="Auto,*" RowSpacing="14">
+
+        <!-- Heading, and one tab per open session. -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="eyebrow" Text="OPEN SESSIONS" />
+                <TextBlock Classes="pageTitle" Text="Sessions" />
+            </StackPanel>
+            <ScrollViewer Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center"
+                          HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                          IsVisible="{Binding Sessions.HasAny, FallbackValue=False}">
+                <Border Classes="segment">
+                    <StackPanel x:Name="TabStrip" Orientation="Horizontal" Spacing="2" />
+                </Border>
+            </ScrollViewer>
+            <Button Grid.Column="2" VerticalAlignment="Center" Classes="icon" Click="OnNewSession" ToolTip.Tip="Open another server">
+                <design:Icon Kind="plus" />
+            </Button>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+
+            <!-- The terminal. -->
+            <Border Grid.Column="0" Classes="glass">
+                <Grid>
+                    <StackPanel Margin="24" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="360" IsVisible="{Binding !Sessions.HasAny, FallbackValue=True}">
+                        <Border Classes="avatar" Width="48" Height="48" HorizontalAlignment="Center" CornerRadius="16">
+                            <design:Icon Kind="terminal" Width="20" Height="20" HorizontalAlignment="Center" Foreground="{StaticResource FgBrush}" />
+                        </Border>
+                        <TextBlock HorizontalAlignment="Center" Classes="cardTitle" Text="Pick a server to connect" />
+                        <TextBlock Classes="body" TextAlignment="Center" FontSize="12.5" Text="Sessions open here as tabs and stay connected while you switch between them. Copy with Ctrl+Shift+C or by selecting, paste with Ctrl+V or a right-click." />
+                        <Button HorizontalAlignment="Center" Classes="primary" Margin="0,6,0,0" Click="OnNewSession" Content="Go to servers" />
+                    </StackPanel>
+
+                    <Grid RowDefinitions="Auto,*" IsVisible="{Binding Sessions.HasAny, FallbackValue=False}">
+
+                        <!-- Which server, its state, and the session's controls. -->
+                        <Border Grid.Row="0" Padding="22,14,18,14" Classes="rule" BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border Grid.Column="0" Classes="avatar" Width="38" Height="38" VerticalAlignment="Center">
+                                    <TextBlock FontSize="15" Text="{Binding Current.Initial, FallbackValue=''}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Classes="cardTitle" FontSize="15" TextTrimming="CharacterEllipsis" Text="{Binding Current.Title, FallbackValue=''}" />
+                                        <TextBlock Classes="muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="360" Text="{Binding Current.RemoteTitle, FallbackValue=''}" />
+                                    </StackPanel>
+                                    <SelectableTextBlock Classes="mono" FontSize="11" Text="{Binding Current.Address, FallbackValue=''}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <Border x:Name="StateChip" Padding="10,3,10,4" VerticalAlignment="Center" CornerRadius="999" BorderThickness="1">
+                                        <TextBlock x:Name="StateText" FontSize="11" FontWeight="SemiBold" />
+                                    </Border>
+                                    <Button Classes="icon" Width="32" Height="32" Padding="7" Command="{Binding Current.ToggleSftp, FallbackValue={x:Null}}" ToolTip.Tip="Files (SFTP)">
+                                        <design:Icon Kind="folder" />
+                                    </Button>
+                                    <Button Classes="small" Command="{Binding Current.Reconnect, FallbackValue={x:Null}}" IsVisible="{Binding Current.IsDown, FallbackValue=False}">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <design:Icon Kind="refresh" Width="12" Height="12" />
+                                            <TextBlock Text="Reconnect" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="ghostDanger small" Command="{Binding Current.Disconnect, FallbackValue={x:Null}}" IsVisible="{Binding !Current.IsDown, FallbackValue=False}">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <design:Icon Kind="power" Width="12" Height="12" />
+                                            <TextBlock Text="Disconnect" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- One terminal per tab, kept alive and shown in turn. -->
+                        <Grid x:Name="TerminalHost" Grid.Row="1" Margin="1,0,1,1" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- SFTP. -->
+            <Border x:Name="SftpPane" Grid.Column="1" Width="380" Classes="glass" IsVisible="False" DragDrop.AllowDrop="True">
+                <Grid RowDefinitions="Auto,Auto,Auto,*">
+                    <Border Grid.Row="0" Padding="18,14,12,12" Classes="rule" BorderThickness="0,0,0,1">
+                        <StackPanel Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Classes="rule" Text="FILES" />
+                                    <TextBlock Classes="sectionTitle" FontSize="17" Text="SFTP" />
+                                </StackPanel>
+                                <Button Grid.Column="1" VerticalAlignment="Top" Classes="icon ghost" Width="30" Height="30" Padding="8" Click="OnCloseSftp" ToolTip.Tip="Close">
+                                    <design:Icon Kind="close" />
+                                </Button>
+                            </Grid>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                <Button Classes="icon" Width="30" Height="30" Padding="7" Command="{Binding Current.Sftp.Up, FallbackValue={x:Null}}" ToolTip.Tip="Up one folder">
+                                    <design:Icon Kind="up" />
+                                </Button>
+                                <Border Grid.Column="1" Classes="inset" Padding="10,6" CornerRadius="10">
+                                    <TextBlock Classes="mono" FontSize="11.5" TextTrimming="LeadingCharacterEllipsis" Text="{Binding Current.Sftp.Path, FallbackValue=''}" />
+                                </Border>
+                                <Button Grid.Column="2" Classes="icon" Width="30" Height="30" Padding="7" Command="{Binding Current.Sftp.Refresh, FallbackValue={x:Null}}" ToolTip.Tip="Refresh">
+                                    <design:Icon Kind="refresh" />
+                                </Button>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Button Classes="small primary" Click="OnUpload">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <design:Icon Kind="upload" Width="12" Height="12" />
+                                        <TextBlock Text="Upload" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="icon" Width="30" Height="30" Padding="7" Click="OnDownload" IsEnabled="{Binding Current.Sftp.CanDownload, FallbackValue=False}" ToolTip.Tip="Download">
+                                    <design:Icon Kind="download" />
+                                </Button>
+                                <Button Classes="icon" Width="30" Height="30" Padding="7" Click="OnNewFolder" ToolTip.Tip="New folder">
+                                    <design:Icon Kind="folderPlus" />
+                                </Button>
+                                <Button Classes="icon" Width="30" Height="30" Padding="7" Click="OnRename" IsEnabled="{Binding Current.Sftp.HasSelection, FallbackValue=False}" ToolTip.Tip="Rename">
+                                    <design:Icon Kind="edit" />
+                                </Button>
+                                <Button Classes="icon ghostDanger" Width="30" Height="30" Padding="7" Click="OnDelete" IsEnabled="{Binding Current.Sftp.HasSelection, FallbackValue=False}" ToolTip.Tip="Delete">
+                                    <design:Icon Kind="trash" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="1" Margin="14,12,14,0" Classes="notice bad" IsVisible="{Binding Current.Sftp.HasProblem, FallbackValue=False}">
+                        <TextBlock Text="{Binding Current.Sftp.Problem, FallbackValue=''}" />
+                    </Border>
+
+                    <StackPanel Grid.Row="2" Margin="18,12,18,0" Spacing="6" IsVisible="{Binding Current.Sftp.Transferring, FallbackValue=False}">
+                        <TextBlock Classes="hint" TextTrimming="CharacterEllipsis" Text="{Binding Current.Sftp.Transfer, FallbackValue=''}" />
+                        <ProgressBar Maximum="100" Value="{Binding Current.Sftp.Progress, FallbackValue=0}" Foreground="{StaticResource AccentBrush}" />
+                    </StackPanel>
+
+                    <ProgressBar Grid.Row="3" Margin="22,0" VerticalAlignment="Top" IsIndeterminate="True" Foreground="{StaticResource AccentBrush}" Background="Transparent" IsVisible="{Binding Current.Sftp.Loading, FallbackValue=False}" />
+
+                    <ListBox
+                        x:Name="FileList"
+                        Grid.Row="3"
+                        Classes="rows"
+                        Padding="8,6,8,10"
+                        SelectionMode="Single"
+                        ItemsSource="{Binding Current.Sftp.Entries, FallbackValue={x:Null}}"
+                        SelectedItem="{Binding Current.Sftp.Selected, FallbackValue={x:Null}}"
+                        DoubleTapped="OnFileDoubleTapped"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RemoteRow">
+                                <Grid Margin="10,8,12,8" ColumnDefinitions="Auto,*" ColumnSpacing="10" Background="Transparent" ToolTip.Tip="{Binding Modified}">
+                                    <Border Grid.Column="0" Classes="avatar" Width="30" Height="30" CornerRadius="10">
+                                        <Panel>
+                                            <design:Icon Kind="folder" Width="14" Height="14" HorizontalAlignment="Center" Foreground="{StaticResource Accent2Brush}" IsVisible="{Binding IsDirectory}" />
+                                            <design:Icon Kind="file" Width="14" Height="14" HorizontalAlignment="Center" Foreground="{StaticResource Accent2Brush}" IsVisible="{Binding !IsDirectory}" />
+                                        </Panel>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="cardTitle" FontSize="13" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                                        <TextBlock Classes="mono" FontSize="10.5" Foreground="{StaticResource Fg3Brush}" TextTrimming="CharacterEllipsis" Text="{Binding Detail}" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="3" Margin="24" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="280" IsVisible="{Binding Current.Sftp.ShowEmpty, FallbackValue=False}">
+                        <TextBlock HorizontalAlignment="Center" Classes="cardTitle" Text="Empty folder" />
+                        <TextBlock Classes="body" TextAlignment="Center" FontSize="12.5" Text="Drop files here to upload them to this folder." />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

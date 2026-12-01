@@ -18,14 +18,22 @@
  *   { type: "focus" } | { type: "clear" } | { type: "selectAll" } | { type: "copySelection" }
  *
  * Clipboard work happens in the host, not with navigator.clipboard: the host
- * can read and write the Windows clipboard without permission prompts, and
+ * can read and write the system clipboard without permission prompts, and
  * term.paste() then takes care of bracketed paste for whatever is running.
+ *
+ * Two hosts. On Windows it is WebView2: chrome.webview both ways. On Linux it
+ * is Avalonia's WebKitGTK view: messages go out through invokeCSharpAction
+ * (as a JSON string) and come in by the host calling
+ * window.luciriftReceive(message). The message shapes are the same.
  */
 (function () {
   "use strict";
 
   const host = window.chrome && window.chrome.webview;
-  const send = (message) => { if (host) host.postMessage(message); };
+  const send = (message) => {
+    if (host && typeof host.postMessage === "function") host.postMessage(message);
+    else if (typeof window.invokeCSharpAction === "function") window.invokeCSharpAction(JSON.stringify(message));
+  };
 
   const settings = {
     copyOnSelect: false,
@@ -199,21 +207,32 @@
     refit();
   }
 
-  if (host) {
-    host.addEventListener("message", (ev) => {
-      const m = ev.data;
-      if (!m || typeof m !== "object") return;
-      switch (m.type) {
-        case "output": term.write(decode(m.data)); break;
-        case "paste": if (m.text) term.paste(m.text); term.focus(); break;
-        case "settings": applySettings(m); break;
-        case "focus": term.focus(); break;
-        case "clear": term.clear(); break;
-        case "selectAll": term.selectAll(); break;
-        case "copySelection": copySelection(); break;
-      }
-    });
+  let opened = false;
+
+  function announce() {
+    send({ type: "ready" });
+    send({ type: "resize", cols: term.cols, rows: term.rows });
   }
+
+  function receive(m) {
+    if (!m || typeof m !== "object") return;
+    switch (m.type) {
+      case "output": term.write(decode(m.data)); break;
+      case "paste": if (m.text) term.paste(m.text); term.focus(); break;
+      case "settings": applySettings(m); break;
+      case "focus": term.focus(); break;
+      case "clear": term.clear(); break;
+      case "selectAll": term.selectAll(); break;
+      case "copySelection": copySelection(); break;
+      // A host that attached after "ready" was sent asks again.
+      case "hello": if (opened) announce(); break;
+    }
+  }
+
+  if (host && typeof host.addEventListener === "function") {
+    host.addEventListener("message", (ev) => receive(ev.data));
+  }
+  window.luciriftReceive = receive;
 
   // Open only once the font is in, so the cell size is measured from the
   // real face and not a fallback that is swapped in a moment later.
@@ -221,8 +240,8 @@
     term.open(document.getElementById("term"));
     refit();
     term.focus();
-    send({ type: "ready" });
-    send({ type: "resize", cols: term.cols, rows: term.rows });
+    opened = true;
+    announce();
   };
   document.fonts.load('14px "Geist Mono"').then(start, start);
 })();

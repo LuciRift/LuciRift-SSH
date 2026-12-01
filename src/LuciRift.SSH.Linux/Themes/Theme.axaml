@@ -1,0 +1,504 @@
+<!--
+    The Windows build's design, for Avalonia.
+
+    Tokens.xaml, Typography.xaml, Surfaces.xaml and Controls.xaml in the
+    Windows project, value for value where Avalonia can express it. A colour
+    changed there should be changed here too.
+
+    The glass panels are Borders with a class (glass, strong, inset) rather
+    than a custom control: Avalonia's Border already draws an inset box
+    shadow, which is the lit top hairline the WinUI GlassPanel draws by hand.
+    Avalonia clamps an oversized corner radius the way a browser does, so a
+    radius of 999 is a true pill here without the Pill helper WinUI needs.
+-->
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:design="using:LuciRift.SSH.Design">
+
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!-- Neutrals, darkest first. -->
+            <Color x:Key="InkColor">#FF04050A</Color>
+            <Color x:Key="Ink2Color">#FF080A12</Color>
+            <Color x:Key="PanelColor">#FF0E111A</Color>
+            <Color x:Key="Panel2Color">#FF151925</Color>
+            <Color x:Key="TerminalColor">#FF0B0D15</Color>
+
+            <SolidColorBrush x:Key="InkBrush" Color="#FF04050A" />
+            <SolidColorBrush x:Key="Ink2Brush" Color="#FF080A12" />
+            <SolidColorBrush x:Key="PanelBrush" Color="#FF0E111A" />
+            <SolidColorBrush x:Key="Panel2Brush" Color="#FF151925" />
+            <SolidColorBrush x:Key="TerminalBrush" Color="#FF0B0D15" />
+            <SolidColorBrush x:Key="LineBrush" Color="#FF212637" />
+            <SolidColorBrush x:Key="LineSoftBrush" Color="#12FFFFFF" />
+
+            <SolidColorBrush x:Key="Film1Brush" Color="#09FFFFFF" />
+            <SolidColorBrush x:Key="Film2Brush" Color="#0FFFFFFF" />
+            <SolidColorBrush x:Key="Film3Brush" Color="#16FFFFFF" />
+            <SolidColorBrush x:Key="Film4Brush" Color="#1FFFFFFF" />
+
+            <SolidColorBrush x:Key="FgBrush" Color="#FFF5F7FC" />
+            <SolidColorBrush x:Key="Fg2Brush" Color="#FFA6ACC0" />
+            <SolidColorBrush x:Key="Fg3Brush" Color="#FF6E748C" />
+
+            <SolidColorBrush x:Key="OkBrush" Color="#FF34D399" />
+            <SolidColorBrush x:Key="WarnBrush" Color="#FFFBBF24" />
+            <SolidColorBrush x:Key="BadBrush" Color="#FFF87171" />
+            <SolidColorBrush x:Key="OkSoftBrush" Color="#2634D399" />
+            <SolidColorBrush x:Key="OkEdgeBrush" Color="#6634D399" />
+            <SolidColorBrush x:Key="WarnSoftBrush" Color="#1FFBBF24" />
+            <SolidColorBrush x:Key="WarnEdgeBrush" Color="#59FBBF24" />
+            <SolidColorBrush x:Key="BadSoftBrush" Color="#26F87171" />
+            <SolidColorBrush x:Key="BadSofterBrush" Color="#40F87171" />
+            <SolidColorBrush x:Key="BadEdgeBrush" Color="#66F87171" />
+
+            <SolidColorBrush x:Key="AccentBrush" Color="#FF1F6FEB" />
+            <SolidColorBrush x:Key="Accent2Brush" Color="#FF619FFF" />
+            <SolidColorBrush x:Key="AccentStrongBrush" Color="#FF4C8CEF" />
+            <SolidColorBrush x:Key="AccentSoftBrush" Color="#241F6FEB" />
+            <SolidColorBrush x:Key="AccentEdgeBrush" Color="#731F6FEB" />
+
+            <SolidColorBrush x:Key="Outline10Brush" Color="#1AFFFFFF" />
+            <SolidColorBrush x:Key="Outline12Brush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="Outline20Brush" Color="#33FFFFFF" />
+
+            <SolidColorBrush x:Key="CardFillBrush" Color="#9E0E111A" />
+            <SolidColorBrush x:Key="StrongFillBrush" Color="#F5080A12" />
+
+            <LinearGradientBrush x:Key="PrimaryFillBrush" StartPoint="0%,21%" EndPoint="100%,79%">
+                <GradientStop Color="#FF4C8CEF" Offset="0" />
+                <GradientStop Color="#FF1F6FEB" Offset="0.38" />
+                <GradientStop Color="#FF5594FC" Offset="0.78" />
+                <GradientStop Color="#FF174FA8" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="PrimaryFillHoverBrush" StartPoint="0%,21%" EndPoint="100%,79%">
+                <GradientStop Color="#FF1F6FEB" Offset="0" />
+                <GradientStop Color="#FF5594FC" Offset="0.5" />
+                <GradientStop Color="#FF174FA8" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="ChipOnBrush" StartPoint="0%,21%" EndPoint="100%,79%">
+                <GradientStop Color="#571F6FEB" Offset="0" />
+                <GradientStop Color="#38619FFF" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="BadgeFillBrush" StartPoint="0%,21%" EndPoint="100%,79%">
+                <GradientStop Color="#FF1F6FEB" Offset="0" />
+                <GradientStop Color="#FF619FFF" Offset="1" />
+            </LinearGradientBrush>
+            <RadialGradientBrush x:Key="AuroraAccentBrush">
+                <GradientStop Color="#521F6FEB" Offset="0" />
+                <GradientStop Color="#301F6FEB" Offset="0.35" />
+                <GradientStop Color="#0E1F6FEB" Offset="0.72" />
+                <GradientStop Color="#001F6FEB" Offset="1" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="AuroraCompanionBrush">
+                <GradientStop Color="#33619FFF" Offset="0" />
+                <GradientStop Color="#1D619FFF" Offset="0.35" />
+                <GradientStop Color="#08619FFF" Offset="0.72" />
+                <GradientStop Color="#00619FFF" Offset="1" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="AuroraWhiteBrush">
+                <GradientStop Color="#0DFFFFFF" Offset="0" />
+                <GradientStop Color="#06FFFFFF" Offset="0.45" />
+                <GradientStop Color="#00FFFFFF" Offset="1" />
+            </RadialGradientBrush>
+
+            <FontFamily x:Key="DisplayFont">avares://LuciRift.SSH/Assets/Fonts#Archivo</FontFamily>
+            <FontFamily x:Key="BodyFont">avares://LuciRift.SSH/Assets/Fonts#Geist</FontFamily>
+            <FontFamily x:Key="MonoFont">avares://LuciRift.SSH/Assets/Fonts#Geist Mono</FontFamily>
+
+            <design:ToneFill x:Key="ToneFill" />
+            <design:ToneEdge x:Key="ToneEdge" />
+            <design:ToneInk x:Key="ToneInk" />
+
+            <!-- Fluent's own keys, re-pointed at the tokens so the stock
+                 controls left (check boxes, sliders, toggles, menus,
+                 tooltips) sit in the same palette. -->
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FF6E748C" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#FF6E748C" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#FF6E748C" />
+            <SolidColorBrush x:Key="ToolTipBackground" Color="#F5151925" />
+            <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="ToolTipForeground" Color="#FFF5F7FC" />
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FA0E111A" />
+            <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#1FFFFFFF" />
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- ==== Window ======================================================= -->
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{StaticResource InkBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+    </Style>
+
+    <!-- ==== Glass surfaces ============================================== -->
+
+    <Style Selector="Border.glass">
+        <Setter Property="Background" Value="{StaticResource CardFillBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Outline10Brush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="24" />
+        <Setter Property="BoxShadow" Value="inset 0 1 0 0 #17FFFFFF" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.strong">
+        <Setter Property="Background" Value="{StaticResource StrongFillBrush}" />
+    </Style>
+    <Style Selector="Border.inset">
+        <Setter Property="Background" Value="{StaticResource Film1Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineSoftBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="BoxShadow" Value="inset 0 1 0 0 #0FFFFFFF" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="Border.segment">
+        <Setter Property="Background" Value="{StaticResource Film1Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineSoftBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Padding" Value="3" />
+    </Style>
+    <Style Selector="Border.chip">
+        <Setter Property="Background" Value="{StaticResource Film2Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineSoftBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Padding" Value="9,2,9,3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.avatar">
+        <Setter Property="Background" Value="{StaticResource ChipOnBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentEdgeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BoxShadow" Value="inset 0 1 0 0 #29FFFFFF" />
+    </Style>
+    <Style Selector="Border.avatar > TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+    <Style Selector="Border.notice">
+        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentEdgeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="14,10" />
+    </Style>
+    <Style Selector="Border.notice.bad">
+        <Setter Property="Background" Value="{StaticResource BadSoftBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BadEdgeBrush}" />
+    </Style>
+    <Style Selector="Border.notice.warn">
+        <Setter Property="Background" Value="{StaticResource WarnSoftBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource WarnEdgeBrush}" />
+    </Style>
+    <Style Selector="Border.notice > TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+    <Style Selector="Border.rule">
+        <Setter Property="BorderBrush" Value="{StaticResource LineSoftBrush}" />
+    </Style>
+
+    <!-- ==== Type ======================================================== -->
+
+    <Style Selector="TextBlock.pageTitle">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LetterSpacing" Value="-0.4" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+    <Style Selector="TextBlock.sectionTitle">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+    <Style Selector="TextBlock.cardTitle">
+        <Setter Property="FontFamily" Value="{StaticResource BodyFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+    <Style Selector="TextBlock.rule">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="LetterSpacing" Value="1.2" />
+        <Setter Property="Foreground" Value="{StaticResource Fg3Brush}" />
+    </Style>
+    <Style Selector="TextBlock.eyebrow">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="LetterSpacing" Value="1.2" />
+        <Setter Property="Foreground" Value="{StaticResource AccentStrongBrush}" />
+    </Style>
+    <Style Selector="TextBlock.label">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="LetterSpacing" Value="0.8" />
+        <Setter Property="Foreground" Value="{StaticResource Fg2Brush}" />
+    </Style>
+    <Style Selector="TextBlock.body">
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="Foreground" Value="{StaticResource Fg2Brush}" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource Fg3Brush}" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="LineHeight" Value="17" />
+        <Setter Property="Foreground" Value="{StaticResource Fg3Brush}" />
+    </Style>
+    <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource Fg2Brush}" />
+    </Style>
+    <Style Selector="TextBlock.stat">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontSize" Value="34" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+
+    <!-- ==== Buttons ===================================================== -->
+
+    <Style Selector="Button">
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="18,9" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{StaticResource Film2Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Outline12Brush}" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Film3Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Outline20Brush}" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Film4Brush}" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Film1Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineSoftBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource Fg3Brush}" />
+    </Style>
+
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{StaticResource PrimaryFillBrush}" />
+        <Setter Property="BorderBrush" Value="#38FFFFFF" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource PrimaryFillHoverBrush}" />
+        <Setter Property="BorderBrush" Value="#4DFFFFFF" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+    </Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentEdgeBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource Fg2Brush}" />
+    </Style>
+
+    <Style Selector="Button.ghost">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource Fg2Brush}" />
+    </Style>
+    <Style Selector="Button.ghost:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <Style Selector="Button.danger">
+        <Setter Property="Background" Value="{StaticResource BadSofterBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BadEdgeBrush}" />
+        <Setter Property="Foreground" Value="#FFFECACA" />
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#59F87171" />
+        <Setter Property="BorderBrush" Value="{StaticResource BadBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Button.ghostDanger">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource BadBrush}" />
+    </Style>
+    <Style Selector="Button.ghostDanger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource BadSoftBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BadEdgeBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource BadBrush}" />
+    </Style>
+
+    <Style Selector="Button.small">
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Button.icon">
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- ==== Segments, tabs and the rail ================================ -->
+
+    <Style Selector="RadioButton.tab, RadioButton.rail">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{StaticResource Fg2Brush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}">
+                    <ContentPresenter
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.tab">
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="RadioButton.rail">
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="RadioButton.tab:pointerover, RadioButton.rail:pointerover">
+        <Setter Property="Background" Value="{StaticResource Film2Brush}" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+    <Style Selector="RadioButton.tab:checked, RadioButton.rail:checked">
+        <Setter Property="Background" Value="{StaticResource ChipOnBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentEdgeBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+
+    <!-- ==== Fields ====================================================== -->
+
+    <Style Selector="TextBox">
+        <Setter Property="Background" Value="{StaticResource Film1Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Outline12Brush}" />
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+        <Setter Property="CaretBrush" Value="{StaticResource Accent2Brush}" />
+        <Setter Property="SelectionBrush" Value="#611F6FEB" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{StaticResource Film2Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Outline20Brush}" />
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{StaticResource Film2Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBox:pointerover, TextBox:focus">
+        <Setter Property="Foreground" Value="{StaticResource FgBrush}" />
+    </Style>
+    <Style Selector="TextBox.mono">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBox.search">
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Padding" Value="36,9,14,9" />
+    </Style>
+
+    <Style Selector="CheckBox">
+        <Setter Property="Foreground" Value="{StaticResource Fg2Brush}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- ==== Lists ======================================================= -->
+
+    <Style Selector="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Film2Brush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineSoftBrush}" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ChipOnBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentEdgeBrush}" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ChipOnBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource ChipOnBrush}" />
+    </Style>
+    <Style Selector="ListBox.rows ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource Film3Brush}" />
+    </Style>
+
+    <Style Selector="ScrollViewer">
+        <Setter Property="AllowAutoHide" Value="True" />
+    </Style>
+
+    <!-- ==== Icons ======================================================= -->
+
+    <Style Selector="design|Icon">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+</Styles>

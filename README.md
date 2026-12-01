@@ -5,7 +5,7 @@
 <h1 align="center">LuciRift SSH</h1>
 
 <p align="center">
-  An open-source SSH client for Windows, built with WinUI 3.<br>
+  An open-source SSH client for Windows and Linux, built with WinUI 3 and Avalonia.<br>
   Save your Linux servers, connect in tabs, copy and paste like a normal terminal, and move files over SFTP.
 </p>
 
@@ -40,6 +40,16 @@ Download `LuciRiftSSH-win-Setup.exe` (or `LuciRiftSSH-win-arm64-Setup.exe` for A
 
 Your data lives in `%LOCALAPPDATA%\LuciRift\SSH`.
 
+### Linux (Zorin OS 18, Ubuntu 24.04 and derivatives)
+
+Download `lucirift-ssh_<version>_amd64.deb` (or `_arm64.deb`) from the [latest release](https://github.com/LuciRift/LuciRift-SSH/releases/latest) and install it:
+
+```bash
+sudo apt install ./lucirift-ssh_<version>_amd64.deb
+```
+
+It appears in the app menu as LuciRift SSH, or run `lucirift-ssh`. It carries its own .NET runtime; apt pulls in WebKitGTK (for the terminal) and libsecret (for the keyring). Saved passwords are encrypted with a key kept in your login keyring (GNOME Keyring), the Linux counterpart of DPAPI. Your data lives in `~/.local/share/LuciRift/SSH`. A `.lrssh` backup made on Windows restores on Linux with its passwords, and the other way round.
+
 ## Build from source
 
 You need Windows 10 1809 or later and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
@@ -57,6 +67,17 @@ To build the installer locally (needs `dotnet tool install -g vpk`):
 pwsh ./build-installer.ps1 -Version 0.1.0
 ```
 
+### Linux
+
+You need the .NET 10 SDK (`sudo apt install dotnet-sdk-10.0`) and, to run it, WebKitGTK 4.1 and libsecret (both already on Zorin OS and Ubuntu desktops).
+
+```bash
+dotnet run --project src/LuciRift.SSH.Linux
+./build-linux.sh 0.1.0          # builds publish/linux/lucirift-ssh_0.1.0_amd64.deb
+```
+
+The Linux app (`src/LuciRift.SSH.Linux`) compiles the models, services and view models straight from `src/LuciRift.SSH`, so there is one copy of that code. Only the UI (Avalonia) and the password sealing (`Services/SecretProtector.cs`, keyring instead of DPAPI) are Linux-specific.
+
 Set `LUCIRIFT_SSH_DATA` to a folder to run against a separate database, which is useful for testing.
 
 How releases are cut is described in [docs/RELEASING.md](docs/RELEASING.md).
@@ -69,7 +90,8 @@ How releases are cut is described in [docs/RELEASING.md](docs/RELEASING.md).
 | `src/LuciRift.SSH/ViewModels` | Hand-written MVVM: servers, sessions, SFTP, known hosts, settings |
 | `src/LuciRift.SSH/Views` | Pages, the terminal control, and dialogs |
 | `src/LuciRift.SSH/Themes` | Design tokens, typography, glass surfaces, control styles |
-| `src/LuciRift.SSH/Assets/Terminal` | Vendored xterm.js and the page that bridges it to the app |
+| `src/LuciRift.SSH/Assets/Terminal` | Vendored xterm.js and the page that bridges it to the app (shared by both builds) |
+| `src/LuciRift.SSH.Linux` | The Linux app: Avalonia views, theme, terminal host, keyring-backed secret sealing |
 | `tests/LuciRift.SSH.Tests` | xUnit tests for storage, encryption and host-key decisions |
 | `branding/` | The logo as SVG, and the rendered PNGs |
 

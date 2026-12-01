@@ -88,7 +88,9 @@ public sealed class ServersViewModel : Observable
     public string EmptyTitle => _all.Count == 0 ? "No servers yet" : "Nothing matches";
 
     public string EmptyMessage => _all.Count == 0
-        ? "Add the first one with New server. Its details and password stay on this PC, sealed to your Windows account."
+        ? OperatingSystem.IsWindows()
+            ? "Add the first one with New server. Its details and password stay on this PC, sealed to your Windows account."
+            : "Add the first one with New server. Its details and password stay on this computer, sealed with your login keyring."
         : "Nothing in this list matches. Try another word, or another tab.";
 
     public string Filter

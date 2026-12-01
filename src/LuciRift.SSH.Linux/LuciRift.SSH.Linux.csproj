@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    LuciRift SSH for Linux, built with Avalonia.
+
+    The storage, SSH, SFTP, backup and view-model code is not copied here: it
+    is compiled straight from the Windows project's source files (the same
+    trick tests/LuciRift.SSH.Tests uses), so a fix there is a fix here and the
+    Windows project itself is untouched. Only the UI and the one Windows-only
+    service, SecretProtector (DPAPI), have Linux versions in this folder.
+
+    The fonts and the xterm.js terminal page are linked from the Windows
+    project's Assets for the same reason.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>LuciRift.SSH</RootNamespace>
+    <AssemblyName>LuciRift.SSH</AssemblyName>
+    <RuntimeIdentifiers>linux-x64;linux-arm64</RuntimeIdentifiers>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest />
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
+    <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+
+  <!-- Shared with Windows, compiled from the Windows project's sources. -->
+  <ItemGroup>
+    <Compile Include="..\LuciRift.SSH\Models\*.cs" Link="Shared\Models\%(Filename)%(Extension)" />
+    <Compile Include="..\LuciRift.SSH\Services\*.cs"
+             Exclude="..\LuciRift.SSH\Services\SecretProtector.cs"
+             Link="Shared\Services\%(Filename)%(Extension)" />
+    <Compile Include="..\LuciRift.SSH\ViewModels\*.cs" Link="Shared\ViewModels\%(Filename)%(Extension)" />
+    <Compile Include="..\LuciRift.SSH\Design\Humanise.cs" Link="Shared\Design\Humanise.cs" />
+  </ItemGroup>
+
+  <!-- Fonts, the window icon, and the terminal page. -->
+  <ItemGroup>
+    <AvaloniaResource Include="..\LuciRift.SSH\Assets\Fonts\*.ttf" Link="Assets\Fonts\%(Filename)%(Extension)" />
+    <AvaloniaResource Include="..\LuciRift.SSH\Assets\app-48.png" Link="Assets\app-48.png" />
+    <AvaloniaResource Include="..\LuciRift.SSH\Assets\app-256.png" Link="Assets\app-256.png" />
+    <Content Include="..\LuciRift.SSH\Assets\Terminal\**\*"
+             Link="Assets\Terminal\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\LuciRift.SSH\Assets\Fonts\*LICENSE.txt"
+             Link="Licenses\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

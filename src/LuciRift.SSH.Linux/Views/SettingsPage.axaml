@@ -1,0 +1,209 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:LuciRift.SSH.ViewModels"
+    xmlns:design="using:LuciRift.SSH.Design"
+    x:Class="LuciRift.SSH.Views.SettingsPage"
+    x:DataType="vm:SettingsViewModel">
+
+    <Grid Margin="8,2,4,0" RowDefinitions="Auto,*" RowSpacing="14">
+        <StackPanel Grid.Row="0" Spacing="2">
+            <TextBlock Classes="eyebrow" Text="APP" />
+            <TextBlock Classes="pageTitle" Text="Settings" />
+            <TextBlock Classes="muted" Text="Saved as you change them, and applied to open sessions straight away." />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="12" Margin="0,0,8,12" MaxWidth="980" HorizontalAlignment="Left">
+
+                <!-- Terminal. -->
+                <Border Classes="glass" Padding="24,22">
+                    <StackPanel Spacing="18">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="rule" Text="TERMINAL" />
+                            <TextBlock Classes="sectionTitle" Text="How it looks" />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="28" RowDefinitions="Auto,Auto" RowSpacing="18">
+                            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="FONT SIZE" />
+                                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding FontSize}" />
+                                </Grid>
+                                <Slider Minimum="9" Maximum="28" SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding FontSize}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="SCROLLBACK LINES" />
+                                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Scrollback}" />
+                                </Grid>
+                                <Slider Minimum="1000" Maximum="100000" SmallChange="1000" TickFrequency="1000" IsSnapToTickEnabled="True" Value="{Binding Scrollback}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="8">
+                                <TextBlock Classes="label" Text="CURSOR" />
+                                <Border Classes="segment" HorizontalAlignment="Left">
+                                    <StackPanel Orientation="Horizontal" Spacing="2">
+                                        <RadioButton x:Name="CursorBar" Classes="tab" GroupName="Cursor" Tag="0" Content="Bar" IsCheckedChanged="OnCursorChecked" />
+                                        <RadioButton x:Name="CursorBlock" Classes="tab" GroupName="Cursor" Tag="1" Content="Block" IsCheckedChanged="OnCursorChecked" />
+                                        <RadioButton x:Name="CursorUnderline" Classes="tab" GroupName="Cursor" Tag="2" Content="Underline" IsCheckedChanged="OnCursorChecked" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                                <TextBlock Classes="label" Text="BLINKING CURSOR" />
+                                <ToggleSwitch OnContent="Blinks" OffContent="Steady" IsChecked="{Binding CursorBlink}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Clipboard. -->
+                <Border Classes="glass" Padding="24,22">
+                    <StackPanel Spacing="18">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="rule" Text="CLIPBOARD" />
+                            <TextBlock Classes="sectionTitle" Text="Copy and paste" />
+                            <TextBlock Classes="body" Text="Ctrl+C copies when text is selected and interrupts the running program when nothing is. Ctrl+Shift+C always copies." />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="28">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Classes="label" Text="RIGHT-CLICK" />
+                                <ToggleSwitch OnContent="Copy or paste" OffContent="Show a menu" IsChecked="{Binding RightClickPaste}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Classes="label" Text="COPY ON SELECT" />
+                                <ToggleSwitch OnContent="On" OffContent="Off" IsChecked="{Binding CopyOnSelect}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="2">
+                                <TextBlock Classes="label" Text="MULTI-LINE PASTE" />
+                                <ToggleSwitch OnContent="Ask first" OffContent="Paste straight away" IsChecked="{Binding ConfirmMultilinePaste}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                            <Border Grid.Row="0" Grid.Column="0" Classes="chip"><TextBlock Classes="mono" FontSize="11" Text="Ctrl+Shift+C" /></Border>
+                            <TextBlock Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Classes="muted" Text="Copy the selection" />
+                            <Border Grid.Row="0" Grid.Column="2" Classes="chip"><TextBlock Classes="mono" FontSize="11" Text="Ctrl+V · Shift+Insert" /></Border>
+                            <TextBlock Grid.Row="0" Grid.Column="3" VerticalAlignment="Center" Classes="muted" Text="Paste" />
+                            <Border Grid.Row="1" Grid.Column="0" Classes="chip"><TextBlock Classes="mono" FontSize="11" Text="Right-click" /></Border>
+                            <TextBlock Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" Classes="muted" Text="Copy if selected, else paste" />
+                            <Border Grid.Row="1" Grid.Column="2" Classes="chip"><TextBlock Classes="mono" FontSize="11" Text="Middle-click" /></Border>
+                            <TextBlock Grid.Row="1" Grid.Column="3" VerticalAlignment="Center" Classes="muted" Text="Paste" />
+                            <Border Grid.Row="2" Grid.Column="0" Classes="chip"><TextBlock Classes="mono" FontSize="11" Text="Ctrl+Shift+A" /></Border>
+                            <TextBlock Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" Classes="muted" Text="Select everything" />
+                            <Border Grid.Row="2" Grid.Column="2" Classes="chip"><TextBlock Classes="mono" FontSize="11" Text="Ctrl+click" /></Border>
+                            <TextBlock Grid.Row="2" Grid.Column="3" VerticalAlignment="Center" Classes="muted" Text="Open it in the browser" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Connection. -->
+                <Border Classes="glass" Padding="24,22">
+                    <StackPanel Spacing="18">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="rule" Text="CONNECTION" />
+                            <TextBlock Classes="sectionTitle" Text="Staying connected" />
+                            <TextBlock Classes="body" Text="Keep-alives stop routers and firewalls from dropping a quiet session. They apply to sessions opened after the change." />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="28">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="KEEP-ALIVE EVERY (SECONDS, 0 = OFF)" />
+                                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding KeepAliveSeconds}" />
+                                </Grid>
+                                <Slider Minimum="0" Maximum="300" SmallChange="5" TickFrequency="5" IsSnapToTickEnabled="True" Value="{Binding KeepAliveSeconds}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="GIVE UP CONNECTING AFTER (SECONDS)" />
+                                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding ConnectTimeoutSeconds}" />
+                                </Grid>
+                                <Slider Minimum="3" Maximum="120" SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding ConnectTimeoutSeconds}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Data. -->
+                <Border Classes="glass" Padding="24,22">
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="rule" Text="DATA" />
+                            <TextBlock Classes="sectionTitle" Text="Your servers" />
+                            <TextBlock x:Name="DataBlurb" Classes="body" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="label" Text="DATABASE" />
+                            <Border Classes="inset" Padding="14,10">
+                                <SelectableTextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding DatabasePath}" />
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Click="OnOpenFolder">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <design:Icon Kind="folder" Width="13" Height="13" />
+                                    <TextBlock Text="Open folder" />
+                                </StackPanel>
+                            </Button>
+                            <Button Click="OnBackup">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <design:Icon Kind="save" Width="13" Height="13" />
+                                    <TextBlock Text="Back up servers" />
+                                </StackPanel>
+                            </Button>
+                            <Button Click="OnRestore">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <design:Icon Kind="refresh" Width="13" Height="13" />
+                                    <TextBlock Text="Restore backup" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <Border x:Name="DataNotice" Classes="notice" IsVisible="False">
+                            <TextBlock x:Name="DataNoticeText" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Diagnostics. -->
+                <Border Classes="glass" Padding="24,22">
+                    <StackPanel Spacing="14">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="rule" Text="DIAGNOSTICS" />
+                            <TextBlock Classes="sectionTitle" Text="What the app has been doing" />
+                            <TextBlock Classes="body" Text="Kept in memory for this session only and never written to disk. Nothing typed in a terminal is ever logged." />
+                        </StackPanel>
+                        <Border Classes="inset" Padding="0">
+                            <ScrollViewer MaxHeight="220" Padding="14,10">
+                                <ItemsControl x:Name="DiagnosticsList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <SelectableTextBlock Classes="mono" FontSize="11.5" Margin="0,2" TextWrapping="Wrap" Text="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- About. -->
+                <Border Classes="glass" Padding="24,22">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="rule" Text="ABOUT" />
+                            <TextBlock Classes="sectionTitle" Text="LuciRift SSH" />
+                            <TextBlock Classes="body" Text="An open-source SSH client for Windows and Linux. MIT licensed. Built on SSH.NET, Avalonia and xterm.js." />
+                            <Border Classes="chip" HorizontalAlignment="Left" Margin="0,4,0,0">
+                                <TextBlock x:Name="VersionLabel" Classes="mono" FontSize="11" />
+                            </Border>
+                        </StackPanel>
+                        <Button Grid.Column="1" VerticalAlignment="Center" Click="OnOpenRepository">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Source on GitHub" />
+                                <design:Icon Kind="external" Width="13" Height="13" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

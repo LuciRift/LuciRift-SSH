@@ -1,0 +1,98 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:LuciRift.SSH.ViewModels"
+    xmlns:design="using:LuciRift.SSH.Design"
+    x:Class="LuciRift.SSH.Views.KnownHostsPage"
+    x:DataType="vm:KnownHostsViewModel">
+
+    <Grid Margin="8,2,4,0" RowDefinitions="Auto,Auto,*" RowSpacing="14">
+
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="14">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="eyebrow" Text="TRUST" />
+                <TextBlock Classes="pageTitle" Text="Known hosts" />
+                <TextBlock Classes="muted" Text="Host keys this computer has been told to trust. A server whose key changes is stopped and you are warned." />
+            </StackPanel>
+            <Button Grid.Column="1" VerticalAlignment="Center" Classes="icon" Command="{Binding Refresh}" ToolTip.Tip="Refresh">
+                <design:Icon Kind="refresh" />
+            </Button>
+        </Grid>
+
+        <!-- Three numbers. -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="12">
+            <Border Grid.Column="0" Classes="glass" Padding="20,16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="rule" Text="TRUSTED KEYS" />
+                        <TextBlock Classes="stat" Text="{Binding Total}" />
+                    </StackPanel>
+                    <design:Icon Grid.Column="1" Kind="shield" Width="16" Height="16" VerticalAlignment="Top" Foreground="{StaticResource AccentStrongBrush}" />
+                </Grid>
+            </Border>
+            <Border Grid.Column="1" Classes="glass" Padding="20,16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="rule" Text="SERVERS" />
+                        <TextBlock Classes="stat" Text="{Binding HostCount}" />
+                    </StackPanel>
+                    <design:Icon Grid.Column="1" Kind="server" Width="16" Height="16" VerticalAlignment="Top" Foreground="{StaticResource AccentStrongBrush}" />
+                </Grid>
+            </Border>
+            <Border Grid.Column="2" Classes="glass" Padding="20,16">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="rule" Text="LAST TRUSTED" />
+                        <TextBlock Classes="stat" FontSize="26" Margin="0,4,0,0" Text="{Binding NewestLabel}" />
+                    </StackPanel>
+                    <design:Icon Grid.Column="1" Kind="clock" Width="16" Height="16" VerticalAlignment="Top" Foreground="{StaticResource AccentStrongBrush}" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- The table. -->
+        <Border Grid.Row="2" Classes="glass">
+            <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0" Padding="22,14,22,12" Classes="rule" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="48,1.2*,*,2.4*,1.1*,96">
+                        <TextBlock Grid.Column="1" Classes="rule" Text="HOST" />
+                        <TextBlock Grid.Column="2" Classes="rule" Text="KEY TYPE" />
+                        <TextBlock Grid.Column="3" Classes="rule" Text="FINGERPRINT" />
+                        <TextBlock Grid.Column="4" Classes="rule" Text="TRUSTED" />
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Rows}" Margin="10,6,10,10">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:KnownHostRow">
+                                <Border Padding="12,10" CornerRadius="14" Classes="rule" BorderThickness="0,0,0,1">
+                                    <Grid ColumnDefinitions="48,1.2*,*,2.4*,1.1*,96" VerticalAlignment="Center">
+                                        <Border Grid.Column="0" Classes="avatar" Width="32" Height="32" HorizontalAlignment="Left">
+                                            <TextBlock FontSize="13" Text="{Binding Initial}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="cardTitle" FontSize="13" TextTrimming="CharacterEllipsis" Text="{Binding Endpoint}" />
+                                        <Border Grid.Column="2" Classes="chip" HorizontalAlignment="Left">
+                                            <TextBlock Classes="mono" FontSize="11" TextTrimming="CharacterEllipsis" Text="{Binding KeyType}" />
+                                        </Border>
+                                        <SelectableTextBlock Grid.Column="3" Margin="0,0,12,0" VerticalAlignment="Center" Classes="mono" FontSize="11.5" TextWrapping="Wrap" Text="{Binding Fingerprint}" />
+                                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Classes="muted" Text="{Binding FirstSeen}" />
+                                        <Button Grid.Column="5" HorizontalAlignment="Right" Classes="ghostDanger small" Tag="{Binding}" Click="OnForget" Content="Forget" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="1" Margin="24" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="340" IsVisible="{Binding ShowEmpty}">
+                    <Border Classes="avatar" Width="48" Height="48" HorizontalAlignment="Center" CornerRadius="16">
+                        <design:Icon Kind="shield" Width="20" Height="20" HorizontalAlignment="Center" Foreground="{StaticResource FgBrush}" />
+                    </Border>
+                    <TextBlock HorizontalAlignment="Center" Classes="cardTitle" Text="No trusted keys yet" />
+                    <TextBlock Classes="body" TextAlignment="Center" FontSize="12.5" Text="The first time you connect to a server, its fingerprint is shown and, once you trust it, it is listed here." />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

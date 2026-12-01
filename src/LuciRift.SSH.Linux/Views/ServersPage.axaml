@@ -1,0 +1,246 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:LuciRift.SSH.ViewModels"
+    xmlns:design="using:LuciRift.SSH.Design"
+    x:Class="LuciRift.SSH.Views.ServersPage"
+    x:DataType="vm:ServersViewModel">
+
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding Save}" />
+        <KeyBinding Gesture="Ctrl+Enter" Command="{Binding Connect}" />
+        <KeyBinding Gesture="Ctrl+N" Command="{Binding New}" />
+    </UserControl.KeyBindings>
+
+    <Grid Margin="8,2,4,0" RowDefinitions="Auto,*" RowSpacing="14">
+
+        <!-- Heading, the filter tabs, and New server. -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14">
+            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Classes="eyebrow" Text="SAVED SERVERS" />
+                <TextBlock Classes="pageTitle" Text="Servers" />
+            </StackPanel>
+
+            <Border Grid.Column="1" Classes="segment" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <RadioButton Classes="tab" GroupName="ServerFilter" Tag="all" IsChecked="True" Content="All" IsCheckedChanged="OnFilterChecked" />
+                    <RadioButton Classes="tab" GroupName="ServerFilter" Tag="password" Content="Password" IsCheckedChanged="OnFilterChecked" />
+                    <RadioButton Classes="tab" GroupName="ServerFilter" Tag="key" Content="Key" IsCheckedChanged="OnFilterChecked" />
+                    <RadioButton Classes="tab" GroupName="ServerFilter" Tag="recent" Content="Recent" IsCheckedChanged="OnFilterChecked" />
+                </StackPanel>
+            </Border>
+
+            <Button Grid.Column="2" VerticalAlignment="Center" Classes="primary" Command="{Binding New}" ToolTip.Tip="Add a new server (Ctrl+N)">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <design:Icon Kind="plus" Width="13" Height="13" />
+                    <TextBlock Text="New server" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.5*" MinWidth="364" MaxWidth="440" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- The list. -->
+            <Border Grid.Column="0" Classes="glass">
+                <Grid RowDefinitions="Auto,*">
+                    <Grid Grid.Row="0" Margin="14,14,14,10">
+                        <TextBox Classes="search" PlaceholderText="Search by name, address, user or group" Text="{Binding Filter}" />
+                        <design:Icon Kind="search" Margin="15,0,0,0" HorizontalAlignment="Left" Width="14" Height="14" Foreground="{StaticResource Fg3Brush}" IsHitTestVisible="False" />
+                    </Grid>
+
+                    <ListBox
+                        x:Name="List"
+                        Grid.Row="1"
+                        Classes="rows"
+                        Padding="8,4,8,10"
+                        SelectionMode="Single"
+                        ItemsSource="{Binding Visible}"
+                        SelectedItem="{Binding Selected}"
+                        DoubleTapped="OnRowDoubleTapped"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ServerRow">
+                                <Grid Margin="12,12,14,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Background="Transparent" ToolTip.Tip="{Binding Stamp}">
+                                    <Border Grid.Column="0" VerticalAlignment="Top" Classes="avatar" Width="36" Height="36">
+                                        <TextBlock FontSize="14" Text="{Binding Initial}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Spacing="3">
+                                        <TextBlock Classes="cardTitle" TextTrimming="CharacterEllipsis" Text="{Binding Title}" />
+                                        <TextBlock Classes="muted" Foreground="{StaticResource Fg2Brush}" TextTrimming="CharacterEllipsis" Text="{Binding Group}" IsVisible="{Binding Group, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        <Grid Margin="0,6,0,0" ColumnDefinitions="Auto,Auto" ColumnSpacing="6">
+                                            <Border Grid.Column="0" Classes="chip" HorizontalAlignment="Left">
+                                                <TextBlock Classes="mono" FontSize="10.5" TextTrimming="CharacterEllipsis" Text="{Binding Address}" />
+                                            </Border>
+                                            <Border
+                                                Grid.Column="1"
+                                                Padding="8,2,8,3"
+                                                VerticalAlignment="Center"
+                                                CornerRadius="999"
+                                                BorderThickness="1"
+                                                Background="{Binding AuthTone, Converter={StaticResource ToneFill}}"
+                                                BorderBrush="{Binding AuthTone, Converter={StaticResource ToneEdge}}">
+                                                <TextBlock FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding AuthTone, Converter={StaticResource ToneInk}}" Text="{Binding AuthLabel}" />
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Margin="0,2,0,0" VerticalAlignment="Top" Classes="mono" FontSize="11" Foreground="{StaticResource Fg3Brush}" Text="{Binding When}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="1" Margin="24" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="300" IsVisible="{Binding ShowEmpty}">
+                        <Border Classes="avatar" Width="48" Height="48" HorizontalAlignment="Center" CornerRadius="16">
+                            <design:Icon Kind="server" Width="20" Height="20" HorizontalAlignment="Center" Foreground="{StaticResource FgBrush}" />
+                        </Border>
+                        <TextBlock HorizontalAlignment="Center" Classes="cardTitle" Text="{Binding EmptyTitle}" />
+                        <TextBlock Classes="body" TextAlignment="Center" FontSize="12.5" Text="{Binding EmptyMessage}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- The editor. -->
+            <Border Grid.Column="1" Classes="glass">
+                <Grid>
+                    <StackPanel Margin="24" Spacing="10" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="340" IsVisible="{Binding !Editing}">
+                        <Border Classes="avatar" Width="48" Height="48" HorizontalAlignment="Center" CornerRadius="16">
+                            <design:Icon Kind="terminal" Width="20" Height="20" HorizontalAlignment="Center" Foreground="{StaticResource FgBrush}" />
+                        </Border>
+                        <TextBlock HorizontalAlignment="Center" Classes="cardTitle" Text="Choose a server" />
+                        <TextBlock Classes="body" TextAlignment="Center" FontSize="12.5" Text="Pick one from the list to edit it or connect, or add a new one. Double-click a server to connect straight away." />
+                    </StackPanel>
+
+                    <Grid RowDefinitions="Auto,*,Auto" IsVisible="{Binding Editing}">
+
+                        <!-- Which server, and the way to remove it. -->
+                        <Border Grid.Row="0" Padding="22,16,18,16" Classes="rule" BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                                <Border Grid.Column="0" Classes="avatar" Width="42" Height="42" VerticalAlignment="Center">
+                                    <TextBlock FontSize="16" Text="{Binding EditorInitial}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                                    <TextBlock Classes="sectionTitle" TextTrimming="CharacterEllipsis" Text="{Binding EditorTitle}" />
+                                    <SelectableTextBlock Classes="mono" FontSize="12" Text="{Binding EditorAddress}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                    <Border Classes="chip">
+                                        <TextBlock Classes="mono" FontSize="11" Text="{Binding EditorEyebrow}" />
+                                    </Border>
+                                    <Button Classes="ghostDanger small" Command="{Binding Delete}" IsVisible="{Binding !IsNew}">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <design:Icon Kind="trash" Width="12" Height="12" />
+                                            <TextBlock Text="Delete" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- The fields. -->
+                        <ScrollViewer Grid.Row="1" Padding="22,18,22,12" HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="18" MaxWidth="760">
+                                <TextBlock Classes="rule" Text="ADDRESS" />
+
+                                <Grid ColumnDefinitions="*,120" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="14">
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="6">
+                                        <TextBlock Classes="label" Text="NAME" />
+                                        <TextBox PlaceholderText="Web server, Raspberry Pi, …" Text="{Binding Name}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="0" Grid.Column="1" Spacing="6">
+                                        <TextBlock Classes="label" Text="GROUP" />
+                                        <TextBox PlaceholderText="Optional" Text="{Binding Group}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Spacing="6">
+                                        <TextBlock Classes="label" Text="IP ADDRESS OR HOST" />
+                                        <TextBox Classes="mono" PlaceholderText="192.168.1.20 or server.example.com" Text="{Binding Host}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="6">
+                                        <TextBlock Classes="label" Text="PORT" />
+                                        <TextBox Classes="mono" PlaceholderText="22" Text="{Binding Port}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Classes="rule" Margin="0,6,0,0" Text="LOGIN" />
+
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <StackPanel Grid.Column="0" Spacing="6">
+                                        <TextBlock Classes="label" Text="USERNAME" />
+                                        <TextBox Classes="mono" PlaceholderText="root, ubuntu, pi, …" Text="{Binding Username}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="6">
+                                        <TextBlock Classes="label" Text="SIGN IN WITH" />
+                                        <Border Classes="segment" HorizontalAlignment="Left">
+                                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                                <RadioButton x:Name="AuthPassword" Classes="tab" GroupName="Auth" Tag="0" Content="Password" IsCheckedChanged="OnAuthChecked" />
+                                                <RadioButton x:Name="AuthKey" Classes="tab" GroupName="Auth" Tag="1" Content="Key" IsCheckedChanged="OnAuthChecked" />
+                                                <RadioButton x:Name="AuthBoth" Classes="tab" GroupName="Auth" Tag="2" Content="Key + password" IsCheckedChanged="OnAuthChecked" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Password. -->
+                                <Border Classes="inset" IsVisible="{Binding UsesPassword}">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Classes="label" Text="PASSWORD" />
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <TextBox Grid.Column="0" Classes="revealPasswordButton" PasswordChar="•" PlaceholderText="{Binding PasswordPlaceholder}" Text="{Binding Password}" />
+                                            <Button Grid.Column="1" VerticalAlignment="Center" Classes="ghost small" Command="{Binding ForgetPassword}" IsVisible="{Binding HasSavedPassword}" Content="Forget saved" />
+                                        </Grid>
+                                        <CheckBox Content="Save the password on this computer" IsChecked="{Binding SavePassword}" />
+                                        <TextBlock Classes="hint" TextWrapping="Wrap" Text="Saved passwords are encrypted with a key kept in your login keyring (GNOME Keyring), so only your account on this computer can read them. Left unsaved, you are asked each time." />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Key. -->
+                                <Border Classes="inset" IsVisible="{Binding UsesKey}">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Classes="label" Text="PRIVATE KEY FILE" />
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <TextBox Grid.Column="0" Classes="mono" PlaceholderText="~/.ssh/id_ed25519" Text="{Binding KeyPath}" />
+                                            <Button Grid.Column="1" VerticalAlignment="Center" Classes="small" Click="OnBrowseKey" Content="Browse…" />
+                                        </Grid>
+                                        <TextBox Classes="revealPasswordButton" PasswordChar="•" PlaceholderText="{Binding PassphrasePlaceholder}" Text="{Binding Passphrase}" />
+                                        <TextBlock Classes="hint" TextWrapping="Wrap" Text="OpenSSH and PuTTY-converted keys: ed25519, ECDSA and RSA. The key stays where it is; only its path is saved." />
+                                    </StackPanel>
+                                </Border>
+
+                                <StackPanel Spacing="6">
+                                    <TextBlock Classes="label" Text="NOTES" />
+                                    <TextBox AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72" MaxHeight="160" VerticalContentAlignment="Top" PlaceholderText="Anything worth remembering about this server" Text="{Binding Notes}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- The footer. -->
+                        <Border Grid.Row="2" Padding="18,12,18,16" Classes="rule" BorderThickness="0,1,0,0">
+                            <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                                <Border Grid.Row="0" Classes="notice bad" IsVisible="{Binding HasProblem}">
+                                    <TextBlock Text="{Binding Problem}" />
+                                </Border>
+                                <Border Grid.Row="1" Classes="notice" Classes.bad="{Binding !TestOk}" IsVisible="{Binding HasTestResult}">
+                                    <TextBlock Text="{Binding TestResult}" />
+                                </Border>
+                                <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+                                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Classes="hint" TextTrimming="CharacterEllipsis" Text="Ctrl+S saves · Ctrl+Enter connects" />
+                                    <Button Grid.Column="1" Command="{Binding Test}" Content="Test connection" />
+                                    <Button Grid.Column="2" Command="{Binding Save}" Content="Save" />
+                                    <Button Grid.Column="3" Classes="primary" Command="{Binding Connect}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="Connect" />
+                                            <design:Icon Kind="arrow" Width="13" Height="13" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
